@@ -1,0 +1,151 @@
+name: Public PR completed (comment-driven)
+
+# When an issue/PR comment contains a marker (e.g. "APIM-Public-PR:"), flip the
+# matching label pair: remove "PublicPR/Pending from <X>" and add
+# "PublicPR/<X> Completed". Once NO "PublicPR/Pending*" labels remain (every
+# pending one has been completed), move the board Status to
+# "Pending Public Announcement".
+#
+# Trigger: issue_comment (repo event) — works for user AND org projects, fires
+# instantly, and is not throttled like scheduled runs.
+#
+# REQUIRED SECRET: PROJECT_TOKEN
+#   Classic PAT with scopes: repo + project (project = read AND WRITE, needed to
+#   change the Status field). The default GITHUB_TOKEN cannot touch Projects v2.
+
+on:
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  complete:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_OWNER: anjai94                            # user/org login that owns the project
+      OWNER_TYPE: user                                  # "user" or "organization"
+      PROJECT_NUMBER: '1'                               # project number from the board URL
+      STATUS_FIELD: Status                              # single-select field name on the board
+      TARGET_STATUS: Pending Public Announcement        # status set once all pending are completed
+      PENDING_PREFIX: 'PublicPR/Pending'                # any label starting with this = still pending
+      # marker -> pending/completed label pair. A comment CONTAINING "marker"
+      # (case-insensitive) flips that pair. Add more entries to extend.
+      COMMENT_RULES: |
+        [
+          { "marker": "APIM-Public-PR:", "pending": "PublicPR/Pending from APIM", "completed": "PublicPR/APIM Completed" },
+          { "marker": "IAM-Public-PR:",  "pending": "PublicPR/Pending from IAM",  "completed": "PublicPR/IAM Completed" }
+        ]
+    steps:
+      - name: Complete public PR labels and maybe advance status
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const {
+              PROJECT_OWNER, OWNER_TYPE, PROJECT_NUMBER,
+              STATUS_FIELD, TARGET_STATUS, PENDING_PREFIX, COMMENT_RULES,
+            } = process.env;
+
+            const rules = JSON.parse(COMMENT_RULES);
+            const ownerField = OWNER_TYPE === 'organization' ? 'organization' : 'user';
+
+            const body = context.payload.comment?.body || '';
+            const issue = context.payload.issue;
+            if (!issue) { core.info('No issue/PR in payload; nothing to do.'); return; }
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const number = issue.number;
+            const ref = `${owner}/${repo}#${number}`;
+            const lowerBody = body.toLowerCase();
+
+            // Current labels as a live Set we keep in sync as we mutate.
+            const { data: cur } = await github.rest.issues.get({ owner, repo, issue_number: number });
+            const labels = new Set(cur.labels.map(l => (typeof l === 'string' ? l : l.name)));
+
+            // 1) Flip each pair whose marker appears in the comment (only if its
+            //    pending label is currently present).
+            let changed = false;
+            for (const rule of rules) {
+              if (!lowerBody.includes(rule.marker.toLowerCase())) continue;
+              if (!labels.has(rule.pending)) {
+                core.info(`${ref}: comment has "${rule.marker}" but no "${rule.pending}" label present; skipping.`);
+                continue;
+              }
+              await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name: rule.pending })
+                .catch(e => { if (e.status !== 404) throw e; });
+              labels.delete(rule.pending);
+              if (!labels.has(rule.completed)) {
+                await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [rule.completed] });
+                labels.add(rule.completed);
+              }
+              changed = true;
+              core.info(`${ref}: "${rule.pending}" -> "${rule.completed}".`);
+            }
+
+            if (!changed) { core.info(`${ref}: no matching marker with a pending label; nothing to do.`); return; }
+
+            // 2) If any pending label remains, don't advance the status yet.
+            const remaining = [...labels].filter(l => l.startsWith(PENDING_PREFIX));
+            if (remaining.length > 0) {
+              core.info(`${ref}: still pending: ${remaining.join(', ')}. Status unchanged.`);
+              return;
+            }
+
+            // Safety: only advance if at least one completed label exists (i.e.
+            // this item really went through the public-PR flow).
+            const completedPresent = rules.some(r => labels.has(r.completed));
+            if (!completedPresent) { core.info(`${ref}: no completed labels; not advancing status.`); return; }
+
+            // 3) All pending completed -> set Status to TARGET_STATUS.
+            //    Resolve the project, the Status field, and the target option id.
+            const projData = await github.graphql(`
+              query($login:String!, $number:Int!, $field:String!) {
+                ${ownerField}(login:$login) {
+                  projectV2(number:$number) {
+                    id
+                    field(name:$field) {
+                      ... on ProjectV2SingleSelectField { id options { id name } }
+                    }
+                  }
+                }
+              }`, { login: PROJECT_OWNER, number: Number(PROJECT_NUMBER), field: STATUS_FIELD });
+
+            const project = projData[ownerField].projectV2;
+            const field = project.field;
+            const option = field?.options?.find(o => o.name === TARGET_STATUS);
+            if (!option) {
+              core.warning(`Status option "${TARGET_STATUS}" not found on field "${STATUS_FIELD}"; check the exact name.`);
+              return;
+            }
+
+            // Find this issue/PR's item id within that project.
+            const itemData = await github.graphql(`
+              query($owner:String!, $repo:String!, $number:Int!) {
+                repository(owner:$owner, name:$repo) {
+                  issueOrPullRequest(number:$number) {
+                    ... on Issue        { projectItems(first:50) { nodes { id project { id } } } }
+                    ... on PullRequest  { projectItems(first:50) { nodes { id project { id } } } }
+                  }
+                }
+              }`, { owner, repo, number });
+
+            const items = itemData.repository.issueOrPullRequest?.projectItems?.nodes || [];
+            const item = items.find(i => i.project.id === project.id);
+            if (!item) {
+              core.warning(`${ref}: not linked to project #${PROJECT_NUMBER}; labels updated but status not changed.`);
+              return;
+            }
+
+            await github.graphql(`
+              mutation($project:ID!, $item:ID!, $field:ID!, $option:String!) {
+                updateProjectV2ItemFieldValue(input:{
+                  projectId:$project, itemId:$item, fieldId:$field,
+                  value:{ singleSelectOptionId:$option }
+                }) { projectV2Item { id } }
+              }`, { project: project.id, item: item.id, field: field.id, option: option.id });
+
+            core.info(`${ref}: all pending completed -> Status set to "${TARGET_STATUS}".`);
