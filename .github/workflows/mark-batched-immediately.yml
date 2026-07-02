@@ -1,0 +1,87 @@
+name: Mark Batched immediately (event-driven)
+
+# Stamps the hidden MARKER_LABEL ("batched-tracked") on an issue/PR the INSTANT
+# its project Status becomes "Batched for Public Announcement". That label's
+# timeline timestamp is the clock that the 30-day labeler reads later.
+#
+# !!! IMPORTANT — ORGANIZATION PROJECTS ONLY !!!
+# GitHub delivers `projects_v2_item` events to Actions ONLY for projects owned by
+# an ORGANIZATION. Personal/user projects (github.com/users/<you>/projects/N) do
+# NOT fire this event, so this workflow will never trigger for them — use the
+# scheduled workflow (public-announcement-label*.yml) instead in that case.
+# This file must live in a repository owned by the SAME organization as the project.
+#
+# REQUIRED SECRET: PROJECT_TOKEN
+#   Classic PAT (scopes: repo, project) or a GitHub App token with project read
+#   and issues write. The default GITHUB_TOKEN cannot read Projects v2.
+
+on:
+  projects_v2_item:
+    types: [created, edited]   # fires when an item is added or any field changes
+
+permissions:
+  contents: read
+
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    env:
+      STATUS_FIELD: Status                            # single-select field name on the board
+      STATUS_NAME: Batched for Public Announcement    # status value that starts the clock
+      MARKER_LABEL: batched-tracked                   # hidden marker that records the clock start
+    steps:
+      - name: Stamp marker when status is Batched
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const { STATUS_FIELD, STATUS_NAME, MARKER_LABEL } = process.env;
+
+            // The triggering project item's node id (from the webhook payload).
+            const itemId = context.payload.projects_v2_item.node_id;
+
+            // Read this item's current Status + the issue/PR it wraps.
+            const data = await github.graphql(`
+              query($id:ID!, $field:String!) {
+                node(id:$id) {
+                  ... on ProjectV2Item {
+                    fieldValueByName(name:$field) {
+                      ... on ProjectV2ItemFieldSingleSelectValue { name }
+                    }
+                    content {
+                      __typename
+                      ... on Issue        { number repository { owner { login } name } }
+                      ... on PullRequest  { number repository { owner { login } name } }
+                    }
+                  }
+                }
+              }`, { id: itemId, field: STATUS_FIELD });
+
+            const item = data.node;
+            const status = item?.fieldValueByName?.name;
+            const content = item?.content;
+
+            if (status !== STATUS_NAME) {
+              core.info(`Status is "${status ?? '(none)'}", not "${STATUS_NAME}". Nothing to do.`);
+              return;
+            }
+            if (!content || !content.number || !content.repository) {
+              core.info('Item is a draft (no linked issue/PR). Nothing to do.');
+              return;
+            }
+
+            const owner = content.repository.owner.login;
+            const repo = content.repository.name;
+            const number = content.number;
+            const ref = `${owner}/${repo}#${number}`;
+
+            // Skip if already marked (avoids resetting the clock on later edits).
+            const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number: number });
+            const labels = issue.labels.map(l => (typeof l === 'string' ? l : l.name));
+            if (labels.includes(MARKER_LABEL)) {
+              core.info(`${ref}: already has "${MARKER_LABEL}". Nothing to do.`);
+              return;
+            }
+
+            await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [MARKER_LABEL] });
+            core.info(`${ref}: status is "${STATUS_NAME}" -> added "${MARKER_LABEL}" (clock started).`);
