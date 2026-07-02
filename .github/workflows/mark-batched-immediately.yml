@@ -1,15 +1,15 @@
 name: Mark Batched immediately (event-driven)
 
+# FLOW 1 of 3: the trigger / clock-start.
 # Stamps the hidden MARKER_LABEL ("batched-tracked") on an issue/PR the INSTANT
 # its project Status becomes "Batched for Public Announcement". That label's
-# timeline timestamp is the clock that the 30-day labeler reads later.
+# timeline timestamp is the clock that public-announcement-label.yml reads 30
+# days later. This is the ONLY file that stamps the marker.
 #
-# !!! IMPORTANT — ORGANIZATION PROJECTS ONLY !!!
-# GitHub delivers `projects_v2_item` events to Actions ONLY for projects owned by
-# an ORGANIZATION. Personal/user projects (github.com/users/<you>/projects/N) do
-# NOT fire this event, so this workflow will never trigger for them — use the
-# scheduled workflow (public-announcement-label*.yml) instead in that case.
-# This file must live in a repository owned by the SAME organization as the project.
+# !!! ORGANIZATION PROJECTS ONLY !!!
+# GitHub delivers `projects_v2_item` events to Actions only for ORG-owned
+# projects, so this file must live in a repository owned by the same organization
+# as the project.
 #
 # REQUIRED SECRET: PROJECT_TOKEN
 #   Classic PAT (scopes: repo, project) or a GitHub App token with project read
