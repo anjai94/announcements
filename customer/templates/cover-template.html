@@ -3,135 +3,136 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A4 Page with Triangles</title>
+  <title>Security Advisory Cover</title>
   <style>
-    /* Global Reset */
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
+    @font-face {
+      font-family: "Sora";
+      src: url("/Users/anshajanth/Documents/announcements/customer/templates/assets/Sora-regular.ttf");
+      font-weight: normal;
+    }
+    @font-face {
+      font-family: "Sora Light";
+      src: url("/Users/anshajanth/Documents/announcements/customer/templates/assets/SoraLight-regular.ttf");
+      font-weight: normal;
     }
 
-    /* Page Setup */
-    @page {
-      size: A4;
-      margin: 0;
-    }
+    html, body { margin: 0; padding: 0; height: 100%; }
 
-    /* A4 Container */
-    .a4-page {
-      position: relative;
-      width: 210mm;
-      height: 297mm;
-      margin: 0 auto;
-      background-color: #ffa64c;
-      overflow: hidden;
-    }
+    @page { size: A4; margin: 0; }
 
-    /* Center A4 Page in Viewport */
     body {
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      background-color: #ffa64c;
+      background-color: #050a1c;
     }
 
-    /* Triangles */
-    .triangle {
+    /* A4 page with the Choreo Labs cover background */
+    .a4-page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto;
+      background-color: #050a1c;
+      overflow: hidden;
+      font-family: "Sora", Arial, Helvetica, sans-serif;
+    }
+
+    .bg {
       position: absolute;
-      left: 0;
-      width: 0;
-      height: 0;
-      border-left: 8.3in solid transparent;
-      border-right: 0 solid transparent;
-      z-index: 100;
-    }
-
-    .triangle-down {
       top: 0;
-      border-top: 1.7in solid #595959;
-    }
-
-    .triangle-up {
-      bottom: 0;
-      border-bottom: 4in solid #595959;
-    }
-
-    /* Triangle Text */
-    .triangle-text {
-      position: absolute;
-      bottom: 0.1in; /* Adjusted to ensure it stays within the printable area */
       left: 0;
+      width: 210mm;
+      height: 297mm;
+    }
+
+    .logo {
+      position: absolute;
+      top: 0.95in;
+      left: 1in;
+      width: 3in;
+    }
+
+    .content {
+      position: absolute;
+      top: 2.4in;
+      left: 1in;
+      width: 6.27in;
+    }
+
+    .content h1 {
+      font-family: "Sora Light", "Sora", Arial, sans-serif;
+      font-weight: normal;
+      font-size: 32pt;
+      line-height: 1.2;
+      color: #ffffff;
+      margin: 0 0 6px;
+    }
+
+    .advisory-id {
+      font-size: 12pt;
+      color: #f9f8f8;
+      margin: 0 0 28px;
+    }
+
+    table.meta {
       width: 100%;
-      text-align: center;
-      font-size: 12px;
-      font-weight: bold;
-      color: white;
-      z-index: 101;
-      white-space: nowrap;
+      border-collapse: collapse;
     }
 
-    /* First Page Description */
-    .firstpage-desc {
+    table.meta td {
+      border-top: 1px solid #283048;
+      border-bottom: 1px solid #283048;
+      padding: 7pt 5pt 7pt 0;
+      vertical-align: middle;
+    }
+
+    table.meta td.label {
+      width: 2400px;
+      width: 37%;
+      font-size: 8pt;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #8a93a6;
+    }
+
+    table.meta td.value {
+      font-size: 10pt;
+      color: #ffffff;
+    }
+
+    .footer {
       position: absolute;
-      top: 3in;
-      left: 0.3in;
-      width: 8.3in;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    .firstpage-desc h1 {
-      font-size: 70px;
-      color: #333333;
-      margin: 0;
-    }
-
-    .firstpage-desc p {
-      font-size: 20px;
-      color: #333333;
-      margin: 10px 0;
-    }
-
-    .firstpage-desc p:first-of-type {
-      font-size: 30px;
-      color: #f2f2f2;
-    }
-
-    /* Overlay Logo */
-    .overlayLogo {
-      position: absolute;
-      top: 10in;
-      left: 5.5in;
-      width: 2.5in;
-      z-index: 99999;
+      bottom: 0.4in;
+      left: 1in;
+      width: 6.27in;
+      font-size: 7pt;
+      color: #8a93a6;
     }
   </style>
 </head>
 <body>
   <div class="a4-page">
-    <!-- Triangles -->
-    <div class="triangle triangle-down"></div>
-    <div class="triangle triangle-up"></div>
-    <div class="triangle-text">
-      © {{Year}} WSO2 Inc. Commercial in Confidence / Confidential / Not for Redistribution
-    </div>
+    <img src="assets/cover-bg.jpg" alt="" class="bg">
+    <img src="assets/choreo-labs-logo.png" alt="Choreo Labs" class="logo">
 
-    <!-- First Page Description -->
-    <div class="firstpage-desc">
+    <div class="content">
       <h1>Security Advisory</h1>
-      <p>{{AdvisoryID}}</p>
-      <p>
-        Scope: {{Scope}}<br>
-        Date: {{Date}}<br>
-        Severity: {{Severity}}<br>
-        CVSS Score: {{CVSS}}<br>
-        Email: security@wso2.com
-      </p>
+      <p class="advisory-id">{{AdvisoryID}}</p>
+
+      <table class="meta">
+        <tr><td class="label">Scope</td><td class="value">{{Scope}}</td></tr>
+        <tr><td class="label">Date</td><td class="value">{{Date}}</td></tr>
+        <tr><td class="label">Severity</td><td class="value">{{Severity}}</td></tr>
+        <tr><td class="label">CVSS Score</td><td class="value">{{CVSS}}</td></tr>
+        <tr><td class="label">Email</td><td class="value">security@choreolabs.com</td></tr>
+      </table>
     </div>
 
-    <!-- Overlay Logo -->
-    <img src="https://upload.wikimedia.org/wikipedia/en/5/56/WSO2_Software_Logo.png" alt="WSO2 Logo" class="overlayLogo">
+    <div class="footer">
+      © {{Year}} Choreo Labs. Commercial in Confidence / Confidential / Not for Redistribution
+    </div>
   </div>
 </body>
 </html>
