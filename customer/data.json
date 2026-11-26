@@ -1,15 +1,143 @@
 {
-    "Year": "",
-    "Month": "",
-    "BaseUrl": "",
-    "Advisories": [
-        {
-            "AdvisoryID": "",
-            "Scope": "",
-            "Severity": "",
-            "CVSS": "",
-            "Overview": "",
-            "PublicPR": []
-        }
-    ]
+  "Year": "2026",
+  "Month": "June",
+  "BaseUrl": "https://patches.wso2.com/patches/Security%20Patches/Security%20Announcement",
+  "Advisories": [
+    {
+      "AdvisoryID": "WSO2-2026-5387/CVE-2026-6647",
+      "Scope": "Security Advisory for WSO2 Identity Server",
+      "Severity": "High",
+      "CVSS": "7.4 (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:L)",
+      "Overview": "Incomplete OAuth token revocation in specific environments where user store and database case-sensitivity are inconsistent.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5418/CVE-2026-10596",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Medium",
+      "CVSS": "6.5 (CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:L/I:L/A:L)",
+      "Overview": "Unauthenticated access to a gateway API resource used to create the MCP server, following a specific authenticated interaction.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5605/CVE-2026-10076",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Medium",
+      "CVSS": "6.1 (CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:N/A:H)",
+      "Overview": "Authenticated XML External Entity (XXE) injection vulnerability in Admin Services.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2025-4050/CVE-2025-14260",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "High",
+      "CVSS": "8.3 (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:L)",
+      "Overview": "Unauthenticated Server Side Request Forgery (SSRF).",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-4344/CVE-2026-4796",
+      "Scope": "Security Advisory for WSO2 Identity Server",
+      "Severity": "Medium",
+      "CVSS": "5.4 (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N)",
+      "Overview": "Token has been issued for sub organization can be introspected via another sub organization.&nbsp;",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5680",
+      "Scope": "Security Advisory for WSO2 API Platform for Kubernetes",
+      "Severity": "Not Applicable",
+      "CVSS": "Not Applicable",
+      "Overview": "Essential Security Enhancement.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5042/CVE-2026-1604",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Medium",
+      "CVSS": "6.0 (CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:L/A:L)",
+      "Overview": "JWT token revocation is not enforced at the gateway, allowing revoked applications to continue accessing protected resources.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5129/CVE-2026-2866",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Medium",
+      "CVSS": "6.1 (CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N)",
+      "Overview": "Reflected Cross-Site Scripting (XSS) Vulnerability in authentication portal.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5162/CVE-2026-8316",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Medium",
+      "CVSS": "5.9 (CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:L/A:N)",
+      "Overview": "Potential brute force attacks against second factor authentication flow. ",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5230/CVE-2026-4884",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "High",
+      "CVSS": "7.2 (CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H)",
+      "Overview": "Authenticated Remote Code Execution vulnerability via System REST APIs with admin permission",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5324",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Not Applicable",
+      "CVSS": "Not Applicable",
+      "Overview": "Essential Security Enhancement: Configurable restriction of Synapse mediator usage.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2026-5276",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Not Applicable",
+      "CVSS": "Not Applicable",
+      "Overview": "Essential Security Enhancements.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2025-4850/CVE-2026-11854",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Medium",
+      "CVSS": "6.1 (CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N)",
+      "Overview": "Reflected Cross-Site Scripting (XSS) vulnerability in the authentication endpoint.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2025-4853",
+      "Scope": "Security Advisory for WSO2 Identity Server",
+      "Severity": "Not Applicable",
+      "CVSS": "5.4",
+      "Overview": "Essential security enhancement in the push notification’s device registration flow.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2025-4533/CVE-2025-12054",
+      "Scope": "Security Advisory for multiple WSO2 Products.",
+      "Severity": "Medium",
+      "CVSS": "4.9 (CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:L/A:N)",
+      "Overview": "Improper cache handling may cause JWT access tokens to contain outdated user claims.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2025-4601/CVE-2025-11732",
+      "Scope": "Security Advisory for WSO2 Identity Server",
+      "Severity": "Medium",
+      "CVSS": "4.3 (CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N)",
+      "Overview": "Potential open redirection vulnerability in the account recovery endpoint.",
+      "PublicPR": []
+    },
+    {
+      "AdvisoryID": "WSO2-2025-4728/CVE-2025-13590",
+      "Scope": "Security Advisory for WSO2 Identity Server",
+      "Severity": "Medium",
+      "CVSS": "6.4 (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N)",
+      "Overview": "Potential broken access control for disabled OAuth applications.",
+      "PublicPR": []
+    }
+  ]
 }

@@ -77,6 +77,7 @@ def convert_html_to_pdf(html_filename):
             'encoding': 'UTF-8',
             'dpi': '96',
             'zoom': '2.0',
+            'enable-local-file-access': None
         }
 
         # 4. Convert using pdfkit
